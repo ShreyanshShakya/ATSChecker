@@ -14,7 +14,8 @@ def pdf_layout_diagnostics(document: pymupdf.Document) -> list[Diagnostic]:
     suspected_columns = False
     small_text_found = False
 
-    for page in document:
+    for page_number in range(document.page_count):
+        page = document.load_page(page_number)
         width = page.rect.width
         height = page.rect.height
         blocks = [
