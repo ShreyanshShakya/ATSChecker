@@ -26,12 +26,17 @@ def _validate_file_signature(content: bytes, suffix: str) -> None:
 
     try:
         with ZipFile(BytesIO(content)) as archive:
-            names = set(archive.namelist())
+            infos = archive.infolist()
+            if len(infos) > 2000:
+                raise HTTPException(status_code=413, detail="The DOCX contains too many package entries.")
+            names = {info.filename for info in infos}
             if "[Content_Types].xml" not in names or "word/document.xml" not in names:
                 raise HTTPException(status_code=415, detail="The DOCX package is missing required Word parts.")
-            total_uncompressed = sum(info.file_size for info in archive.infolist())
-            if total_uncompressed > 40 * 1024 * 1024:
-                raise HTTPException(status_code=413, detail="The DOCX expands beyond the allowed processing limit.")
+            total_uncompressed = sum(info.file_size for info in infos)
+            if total_uncompressed > 40 * 1024 * 1024 or any(
+                info.file_size > max(1, info.compress_size) * 1000 for info in infos
+            ):
+                raise HTTPException(status_code=413, detail="The DOCX expands beyond the allowed processing limits.")
     except BadZipFile as exc:
         raise HTTPException(status_code=415, detail="The uploaded DOCX file is not a valid Office document.") from exc
 
