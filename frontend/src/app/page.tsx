@@ -18,7 +18,7 @@ type ParseResult = {
   page_count?: number | null;
   diagnostics: { code: string; severity: string; message: string }[];
 };
-type Requirement = { text: string; category: string; importance: string; source_excerpt: string };
+type Requirement = { text: string; category: string; importance: string; source_excerpt: string; match_terms?: string[] };
 type Match = {
   requirement: Requirement;
   status: string;
@@ -293,6 +293,7 @@ export default function Home() {
                         <div className="match-main">
                           <strong>{item.requirement.text}</strong>
                           <p>{item.requirement.importance} · {item.explanation}</p>
+                          {item.requirement.match_terms?.length ? <p>Accepted alternatives: {item.requirement.match_terms.join(", ")}</p> : null}
                           {item.evidence[0] && <p><b>Evidence · {item.evidence[0].section}:</b> “{item.evidence[0].text}”</p>}
                         </div>
                         <span className={`badge ${item.status}`}>{humanize(item.status)}</span>
