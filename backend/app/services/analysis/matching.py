@@ -66,7 +66,7 @@ def match_requirement(
         requirement.text,
         *ALIASES.get(requirement.text, ()),
     ]))
-    alternative_set = set(accepted_terms)
+    alternative_set = set([*accepted_terms, *accepted_term_aliases])
 
     for section, content in sections.items():
         for candidate in candidates:
