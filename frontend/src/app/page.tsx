@@ -269,6 +269,24 @@ export default function Home() {
                 </section>
 
                 <section className="card">
+                  <div className="section-heading"><h3>Resume content quality</h3><span>Writing signals, not a truth score</span></div>
+                  <div className="mini-stats">
+                    <div className="stat"><strong>{analysis.content_quality.bullets_analyzed}</strong><span>Achievement-style bullets</span></div>
+                    <div className="stat"><strong>{analysis.content_quality.quantified_bullets}</strong><span>With metric evidence · {analysis.content_quality.quantified_bullet_ratio === null ? "n/a" : `${analysis.content_quality.quantified_bullet_ratio}%`}</span></div>
+                  </div>
+                  <div className="findings">
+                    {analysis.content_quality.findings.map((item, index) => <div className="finding" key={index}><Check size={14} />{item}</div>)}
+                  </div>
+                  {analysis.content_quality.weak_bullets.length > 0 && <div className="match-list">
+                    {analysis.content_quality.weak_bullets.map((item, index) => (
+                      <div className="match-row" key={index}>
+                        <div className="match-main"><strong>Review this bullet</strong><p>“{item.text}”</p><p>{item.issue}</p></div>
+                      </div>
+                    ))}
+                  </div>}
+                </section>
+
+                <section className="card">
                   <div className="section-heading"><h3>Document diagnostics</h3><span>{parsed?.diagnostics.length ?? 0} parser warnings</span></div>
                   <div className="findings">
                     {parsed?.diagnostics.map((item, index) => <div className="finding" key={index}><Info size={14} />{item.message}</div>)}
@@ -276,6 +294,11 @@ export default function Home() {
                     <div className="finding"><FileText size={14} />{parsed?.sections.length ?? 0} standard resume sections identified · {parsed?.page_count ? `${parsed.page_count} PDF pages` : "DOCX document"}</div>
                   </div>
                 </section>
+
+                <details className="extract-preview">
+                  <summary>Review extracted resume text</summary>
+                  <pre>{parsed?.extracted_text || "No text was extracted."}</pre>
+                </details>
 
                 <button className="primary-button" onClick={reset} style={{ marginTop: 0, background: "#fff", color: "var(--green)", border: "1px solid var(--line)" }}>
                   <RefreshCw size={14} /> Start a new analysis
