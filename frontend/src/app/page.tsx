@@ -125,7 +125,13 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resume: { extracted_text: parseData.extracted_text, sections },
+          resume: {
+            extracted_text: parseData.extracted_text,
+            sections,
+            file_type: parseData.file_type,
+            page_count: parseData.page_count,
+            document_diagnostics: parseData.diagnostics,
+          },
           job_description: jobDescription,
         }),
       });
@@ -240,7 +246,7 @@ export default function Home() {
                   <div className="mini-stats">
                     <div className="stat"><strong>{matchedCount}</strong><span>Matched</span></div>
                     <div className="stat"><strong>{missingCount}</strong><span>Not found in resume</span></div>
-                    <div className="stat"><strong>{analysis.requirements.length}</strong><span>Detected requirements</span></div>
+                    <div className="stat"><strong>{analysis.requirements.length}</strong><span>Detected requirements</span></div>\n                    <div className="stat"><strong>{analysis.readability.score}/100</strong><span>Document readability · {analysis.readability.grade}</span></div>
                   </div>
                 </section>
 
