@@ -2,13 +2,13 @@ import re
 from collections import Counter
 from typing import Any
 
-import fitz
+import pymupdf
 from docx.document import Document as DocxDocument
 
 from app.schemas.resume import Diagnostic
 
 
-def pdf_layout_diagnostics(document: fitz.Document) -> list[Diagnostic]:
+def pdf_layout_diagnostics(document: pymupdf.Document) -> list[Diagnostic]:
     findings: list[Diagnostic] = []
     repeated_edge_text: Counter[str] = Counter()
     suspected_columns = False
@@ -38,7 +38,7 @@ def pdf_layout_diagnostics(document: fitz.Document) -> list[Diagnostic]:
 
         for block in blocks:
             y0, y1, raw_text = float(block[1]), float(block[3]), str(block[4])
-            normalized = re.sub(r"\s+", " ", str(raw_text)).strip().lower()
+            normalized = re.sub(r"\s+", " ", raw_text).strip().lower()
             if normalized and (y1 <= height * 0.10 or y0 >= height * 0.90):
                 if len(normalized) <= 120:
                     repeated_edge_text[normalized] += 1
