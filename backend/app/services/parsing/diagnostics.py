@@ -37,9 +37,9 @@ def pdf_layout_diagnostics(document: fitz.Document) -> list[Diagnostic]:
                     break
 
         for block in blocks:
-            x0, y0, x1, y1, raw_text = block[:5]
+            y0, y1, raw_text = float(block[1]), float(block[3]), str(block[4])
             normalized = re.sub(r"\s+", " ", str(raw_text)).strip().lower()
-            if normalized and (float(y1) <= height * 0.10 or float(y0) >= height * 0.90):
+            if normalized and (y1 <= height * 0.10 or y0 >= height * 0.90):
                 if len(normalized) <= 120:
                     repeated_edge_text[normalized] += 1
 
