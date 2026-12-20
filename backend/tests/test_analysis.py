@@ -91,3 +91,59 @@ def test_alias_match_requires_explicit_resume_evidence() -> None:
     assert postgres.status == "matched"
     assert postgres.match_type == "alias"
     assert postgres.evidence[0].text
+
+
+def test_required_heading_context_and_alternative_groups_are_handled() -> None:
+    job_description = """Role Summary
+Design, build, and deploy reliable multi-agent AI systems.
+Key Responsibilities
+• Build RAG and Graph RAG pipelines (ingestion, chunking, embeddings, hybrid retrieval, reranking, metadata filtering).
+• Connect agents via MCP (Model Context Protocol), function calling, and REST/gRPC APIs.
+Required Skills & Qualifications
+• Strong Python (async workflows, typing/validation like Pydantic) and backend engineering fundamentals.
+• Hands-on experience with LLM APIs (OpenAI, Anthropic, Google, open-weight models) and agent frameworks (LangGraph, CrewAI, AutoGen, Semantic Kernel, etc.).
+• Practical familiarity with vector/graph stores (e.g., Postgres/pgvector, Qdrant, Pinecone, Redis, Neo4j).
+• Production deployment experience with Docker, cloud platforms (AWS, Azure, GCP), CI/CD, and observability tools (e.g., LangSmith, Langfuse, OpenTelemetry).
+Preferred Qualifications
+• Experience with Kubernetes.
+"""
+    request = AnalysisRequest(
+        resume={
+            "extracted_text": (
+                "SKILLS\nPython, Ollama, PostgreSQL, Redis, Docker, REST APIs, Embeddings\n"
+                "PROJECTS\nBuilt multi-agent AI systems with Python and Ollama."
+            ),
+            "sections": {
+                "skills": "Python, Ollama, PostgreSQL, Redis, Docker, REST APIs, Embeddings",
+                "projects": "Built multi-agent AI systems with Python and Ollama.",
+            },
+        },
+        job_description=job_description,
+    )
+    result = analyze(request)
+    requirements = {item.text: item for item in result.requirements}
+    matches = {item.requirement.text: item for item in result.matches}
+
+    assert requirements["python"].importance == "required"
+    assert requirements["docker"].importance == "required"
+    assert requirements["ci/cd"].importance == "required"
+    assert requirements["kubernetes"].importance == "preferred"
+
+    assert requirements["LLM APIs"].importance == "required"
+    assert set(requirements["LLM APIs"].match_terms) >= {"openai", "anthropic", "google"}
+    assert matches["LLM APIs"].status == "matched"
+    assert matches["LLM APIs"].match_type == "alternative"
+
+    assert requirements["agent frameworks"].importance == "required"
+    assert requirements["vector/graph stores"].importance == "required"
+    assert matches["vector/graph stores"].status == "matched"
+    assert matches["vector/graph stores"].match_type == "alternative"
+    assert matches["cloud platforms"].status == "not_found_in_resume"
+    assert matches["REST/gRPC APIs"].status == "matched"
+
+    # Vendor examples are grouped rather than inflated into separate scored requirements.
+    assert "pinecone" not in requirements
+    assert "qdrant" not in requirements
+    assert "aws" not in requirements
+    assert "azure" not in requirements
+    assert "gcp" not in requirements
