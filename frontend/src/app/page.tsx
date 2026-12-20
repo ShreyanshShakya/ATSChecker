@@ -148,7 +148,7 @@ export default function Home() {
     setError("");
   }
 
-  const score = analysis?.alignment.score;
+  const score = analysis ? analysis.alignment.score : null;
 
   return (
     <div className="shell">
