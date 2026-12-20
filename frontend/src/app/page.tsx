@@ -37,6 +37,20 @@ type Analysis = {
     excluded_for_review: number;
     reason?: string | null;
   };
+  readability: {
+    score: number;
+    grade: string;
+    formula: string;
+    penalty_points: number;
+    findings: { code: string; severity: string; message: string }[];
+  };
+  content_quality: {
+    bullets_analyzed: number;
+    quantified_bullets: number;
+    quantified_bullet_ratio: number | null;
+    weak_bullets: { text: string; issue: string }[];
+    findings: string[];
+  };
   readability_findings: string[];
   limitations: string[];
 };
