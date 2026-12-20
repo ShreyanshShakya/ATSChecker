@@ -23,6 +23,7 @@ It is an independent diagnostic tool, **not** a prediction of any employer's pro
 - Calculate an independent document-readability heuristic with visible penalties and findings.
 - Inspect Experience and Projects bullets for vague phrasing and detected measurement evidence.
 - Preview the exact text extracted from the resume in the browser.
+- Download the structured analysis as JSON.
 - Process uploaded files transiently; no resume storage or database is used in this initial version.
 
 ## Run with Docker
