@@ -31,6 +31,7 @@ def test_parse_docx_including_table_text() -> None:
     result = parse_resume(buffer.getvalue(), "docx")
     assert "Python" in result.extracted_text
     assert "SQL" in result.extracted_text
+    assert any(item.code == "TABLE_LAYOUT_PRESENT" for item in result.diagnostics)
 
 
 def test_image_only_pdf_returns_diagnostic() -> None:
@@ -49,3 +50,20 @@ def test_invalid_pdf_rejected() -> None:
         assert "malformed" in str(exc).lower()
     else:
         raise AssertionError("Expected invalid PDF to be rejected.")
+
+
+
+def test_pdf_parallel_columns_are_flagged_as_a_potential_risk() -> None:
+    document = fitz.open()
+    page = document.new_page()
+    page.insert_text((50, 60), "Left column first item")
+    page.insert_text((50, 90), "Left column second item")
+    page.insert_text((340, 60), "Right column first item")
+    page.insert_text((340, 90), "Right column second item")
+    content = document.tobytes()
+    document.close()
+
+    result = parse_resume(content, "pdf")
+    assert any(
+        item.code == "POSSIBLE_MULTI_COLUMN_LAYOUT" for item in result.diagnostics
+    )
