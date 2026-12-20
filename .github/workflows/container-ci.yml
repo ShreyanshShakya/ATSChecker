@@ -25,3 +25,19 @@ jobs:
         run: docker compose config --quiet
       - name: Build backend and frontend images
         run: docker compose build --progress plain
+      - name: Start application stack
+        run: docker compose up -d
+      - name: Smoke test backend and frontend
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/openapi.json >/dev/null
+          curl -fsS http://localhost:3000/ | grep -q "ATSChecker"
+      - name: Stop application stack
+        if: always()
+        run: docker compose down --volumes
