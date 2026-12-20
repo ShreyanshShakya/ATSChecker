@@ -4,7 +4,7 @@ ATSChecker reports two independent scores. Neither score represents a vendor ATS
 
 ## 1. Job alignment estimate
 
-The analyzer extracts explicit technical skills and capabilities from job-description lines using a curated vocabulary.
+The analyzer extracts explicit qualifications, technical skills, and capabilities from job-description lines using a curated vocabulary. Education requirements are represented separately from technical skills.
 
 ### Importance classification
 
@@ -16,18 +16,15 @@ Requirements receive one of three importance levels:
 | Preferred | 1.5 |
 | Unspecified | 1.0 |
 
-Explicit phrases such as `required`, `must-have`, `minimum`, `preferred`, `nice to have`, and `desirable` are recognized. Short section headings such as `Required Skills & Qualifications` and `Preferred Qualifications` also set the importance context for subsequent bullet lines. A new heading such as `Key Responsibilities` or `Role Summary` resets that context.
+Explicit phrases such as `required`, `must-have`, `minimum`, `preferred`, `nice to have`, and `desirable` are recognized. Standalone headings including `Required Qualifications`, `Preferred Qualifications`, and `Nice-to-Haves` set the importance context for subsequent lines. Role overview and responsibility headings reset the context to unspecified so that a previous Required section cannot leak into later sections. Heading normalization tolerates common Markdown emphasis and hyphenation.
 
 When the same requirement appears more than once, ATSChecker keeps one requirement at its highest detected importance instead of counting it repeatedly.
 
 ### Alternative lists
 
-Clear parenthetical examples are treated as one capability group rather than independent requirements. For example:
-- `cloud platforms (AWS, Azure, GCP)` is one cloud-platform requirement.
-- `vector/graph stores (Postgres/pgvector, Qdrant, Pinecone, Redis, Neo4j)` is one vector/graph-store requirement.
-- Named LLM APIs, agent frameworks, and observability products are grouped in the same way.
+Clear parenthetical examples and explicit `or` lists are treated as one capability group rather than independent requirements. Supported groups include relevant degrees/equivalent practical experience, ML/DL frameworks or LLM application stacks, SQL/NoSQL data stores, vector search/embeddings, vector/graph stores, cloud platforms, LLM APIs, agent frameworks, observability products, MLOps/LLMOps tooling, AI security/red-teaming, and alternative AI domains such as NLP, computer vision, multimodal systems, or speech.
 
-The API exposes `match_terms` for grouped requirements so the accepted alternatives are visible. A match against one configured alternative earns the group's weight once.
+The API exposes `category` and `match_terms` for these requirements so the distinction between education and technical skills, and the accepted alternatives, remains visible. A match against one configured alternative earns the group's weight once. Canonical aliases may be used to match a named option (for example, `PostgreSQL` for `Postgres`).
 
 ### Calculation
 
@@ -60,7 +57,7 @@ The score is a diagnostic prioritization aid. It does not guarantee that any emp
 
 ## 3. Content-quality signals
 
-The analyzer inspects candidate achievement-style lines in Experience and Projects sections. It reports:
+The analyzer inspects achievement-style entries in Experience and Projects sections. Wrapped PDF/DOCX lines belonging to the same displayed bullet are recombined before analysis. When project entries use explicit `Purpose`, `Action`, and `Result` labels, Purpose blocks are excluded from achievement counts while Action and Result blocks are assessed. It reports:
 - Number of detected candidate bullets.
 - Number and percentage containing numeric/measurement evidence.
 - A bounded list of bullets with vague phrasing or no detected measurement evidence.
@@ -71,7 +68,7 @@ The heuristic does not require every bullet to contain a number. It is a prompt 
 
 - The JD skill/capability taxonomy and alias dictionary are curated and incomplete.
 - Section headings provide a deterministic importance heuristic; unusual JD structures can still be misclassified.
-- Alternative groups cover a limited set of explicit parenthetical patterns.
+- Alternative groups cover a curated set of explicit qualification and example-list patterns; they do not perform general semantic reasoning.
 - Exact and alias matching do not establish depth, recency, proficiency, or context of a skill.
 - The readability score and content-quality indicators are not validated predictors of hiring outcomes.
 - Never invent skills, accomplishments, metrics, or credentials to improve any score.
