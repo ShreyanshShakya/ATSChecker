@@ -1,13 +1,13 @@
 from io import BytesIO
 
-import fitz
+import pymupdf
 from docx import Document
 
 from app.services.parsing.service import parse_resume
 
 
 def test_parse_pdf_and_detect_sections() -> None:
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
     page.insert_text((72, 72), "Candidate\n\nSKILLS\nPython, SQL\n\nEDUCATION\nB.Tech")
     content = document.tobytes()
@@ -35,7 +35,7 @@ def test_parse_docx_including_table_text() -> None:
 
 
 def test_image_only_pdf_returns_diagnostic() -> None:
-    document = fitz.open()
+    document = pymupdf.open()
     document.new_page()
     content = document.tobytes()
     document.close()
@@ -52,9 +52,8 @@ def test_invalid_pdf_rejected() -> None:
         raise AssertionError("Expected invalid PDF to be rejected.")
 
 
-
 def test_pdf_parallel_columns_are_flagged_as_a_potential_risk() -> None:
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
     page.insert_text((50, 60), "Left column first item")
     page.insert_text((50, 90), "Left column second item")
