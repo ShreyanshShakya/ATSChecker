@@ -24,8 +24,9 @@ SKILL_TERMS = {
 
 
 def extract_requirements(text: str) -> list[Requirement]:
-    requirements: list[Requirement] = []
-    seen: set[tuple[str, str]] = set()
+    importance_rank = {"unspecified": 1, "preferred": 2, "required": 3}
+    collected: dict[str, Requirement] = {}
+
     for sentence in re.split(r"(?<=[.!?;\n])\s*", text):
         excerpt = sentence.strip()
         if not excerpt:
@@ -46,14 +47,13 @@ def extract_requirements(text: str) -> list[Requirement]:
             key=lambda term: lowered.find(term),
         )
         for term in found:
-            key = (term, importance)
-            if key in seen:
-                continue
-            seen.add(key)
-            requirements.append(Requirement(
-                text=term,
-                category="technical_skill",
-                importance=importance,
-                source_excerpt=excerpt[:500],
-            ))
-    return requirements
+            previous = collected.get(term)
+            if previous is None or importance_rank[importance] > importance_rank[previous.importance]:
+                collected[term] = Requirement(
+                    text=term,
+                    category="technical_skill",
+                    importance=importance,
+                    source_excerpt=excerpt[:500],
+                )
+
+    return list(collected.values())
