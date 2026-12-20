@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { ChangeEvent, CSSProperties, DragEvent } from "react";
 import {
-  AlertCircle, ArrowRight, BadgeCheck, Check, CircleHelp, FileText, Info,
+  AlertCircle, ArrowRight, BadgeCheck, Check, CircleHelp, Download, FileText, Info,
   LayoutDashboard, RefreshCw, ScanSearch, ShieldCheck, Sparkles, Trash2, UploadCloud,
 } from "lucide-react";
 
@@ -161,6 +161,23 @@ export default function Home() {
     }
   }
 
+  function exportAnalysis() {
+    if (!analysis) return;
+    const report = {
+      generated_at: new Date().toISOString(),
+      resume_file_name: file?.name ?? null,
+      job_description: jobDescription,
+      analysis,
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "atschecker-analysis.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function reset() {
     setFile(null);
     setParsed(null);
@@ -314,9 +331,14 @@ export default function Home() {
                   <pre>{parsed?.extracted_text || "No text was extracted."}</pre>
                 </details>
 
-                <button className="primary-button" onClick={reset} style={{ marginTop: 0, background: "#fff", color: "var(--green)", border: "1px solid var(--line)" }}>
-                  <RefreshCw size={14} /> Start a new analysis
-                </button>
+<div className="result-actions">
+                  <button className="primary-button export-button" onClick={exportAnalysis}>
+                    <Download size={14} /> Download JSON report
+                  </button>
+                  <button className="primary-button reset-button" onClick={reset}>
+                    <RefreshCw size={14} /> Start a new analysis
+                  </button>
+                </div>
               </>
             )}
           </div>
