@@ -16,10 +16,10 @@ It is an independent diagnostic tool, **not** a prediction of any employer's pro
 - Detect common resume sections (experience, projects, skills, education, summary and certifications).
 - Flag image-only or low-text documents, possible multi-column layouts, tables, small text, and header/footer content.
 - Extract a curated technical-skill vocabulary covering common software, data, cloud, and ML tools.
-- Classify requirements as required, preferred or unspecified using conservative wording rules.
-- Match explicit skills and conservative aliases; each positive match links to resume evidence.
+- Classify requirements as required, preferred or unspecified using explicit wording and section-heading context.
+- Match explicit skills, conservative aliases, and grouped alternatives; each positive match links to resume evidence.
 - Show resume text evidence for each positive match.
-- Calculate a transparent, weighted job-alignment estimate.
+- Calculate a transparent, weighted job-alignment estimate, counting clearly labelled vendor/framework example lists as one capability group.
 - Calculate an independent document-readability heuristic with visible penalties and findings.
 - Inspect Experience and Projects bullets for vague phrasing and detected measurement evidence.
 - Preview the exact text extracted from the resume in the browser.
@@ -98,7 +98,7 @@ The initial job-alignment estimate weights matched requirements:
 
 A positive match requires explicit resume evidence or a configured alias. Requirements not found in the document receive no match credit, but this is **not** evidence that the candidate lacks the skill. If no supported requirements are extracted, the score is null rather than misleadingly reported as zero or 100.
 
-The skill vocabulary is curated and still incomplete. This version does not perform embedding-based semantic similarity, full experience-level assessment, or infer that a candidate has a skill from related context. See [scoring specification](docs/specifications/scoring.md).
+The skill vocabulary is curated and still incomplete. Required/Preferred headings now propagate to subsequent requirements, and obvious parenthetical example lists are grouped as alternatives rather than counted as separate vendor requirements. This version does not perform embedding-based semantic similarity, full experience-level assessment, or infer that a candidate has a skill from related context. See [scoring specification](docs/specifications/scoring.md).
 
 ## Product and architecture
 
@@ -123,7 +123,7 @@ The skill vocabulary is curated and still incomplete. This version does not perf
 - Resume files are processed for the request and are not saved by the application.
 - Do not upload documents you are not authorized to process.
 - No resume content is logged intentionally.
-- This version uses deterministic rules and a bounded phrase vocabulary; it is not an LLM-based evaluator.
+- This version uses deterministic rules and a curated, still-incomplete technical capability vocabulary; it is not an LLM-based evaluator.
 - Layout checks are heuristics, not guarantees about how Workday, Greenhouse, Lever or another ATS will interpret a particular file.
 - No score guarantees parsing success, interview selection or hiring outcomes.
 - Always review extracted details and verify that any future recommendations accurately represent your experience.
