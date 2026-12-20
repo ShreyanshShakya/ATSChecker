@@ -23,6 +23,13 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "asynchronous programming": ("async programming", "async workflows", "asyncio"),
     "pydantic": ("pydantic v2",),
     "graph rag": ("graphrag", "graph-rag"),
+    "LLM APIs": ("ollama", "openrouter", "llm api", "openai api", "anthropic api"),
+    "cloud platforms": ("amazon web services", "microsoft azure", "google cloud platform"),
+    "agent frameworks": ("langchain", "llamaindex"),
+    "observability tools": ("opentelemetry", "open telemetry"),
+    "aws": ("amazon web services",),
+    "azure": ("microsoft azure",),
+    "gcp": ("google cloud platform",),
 }
 
 
@@ -48,8 +55,14 @@ def match_requirement(
     full_text: str,
 ) -> RequirementMatch:
     accepted_terms = requirement.match_terms or []
+    accepted_term_aliases = [
+        alias
+        for term in accepted_terms
+        for alias in ALIASES.get(term, ())
+    ]
     candidates = list(dict.fromkeys([
         *accepted_terms,
+        *accepted_term_aliases,
         requirement.text,
         *ALIASES.get(requirement.text, ()),
     ]))
