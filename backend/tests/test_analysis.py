@@ -132,7 +132,7 @@ Preferred Qualifications
     assert requirements["LLM APIs"].importance == "required"
     assert set(requirements["LLM APIs"].match_terms) >= {"openai", "anthropic", "google"}
     assert matches["LLM APIs"].status == "matched"
-    assert matches["LLM APIs"].match_type == "alternative"
+    assert matches["LLM APIs"].match_type == "alias"
 
     assert requirements["agent frameworks"].importance == "required"
     assert requirements["vector/graph stores"].importance == "required"
