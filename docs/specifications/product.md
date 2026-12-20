@@ -63,3 +63,8 @@ Candidates need to understand whether their resume is readable by document-proce
 - Scraping authenticated job boards.
 - Automatically inventing or adding candidate qualifications.
 - Persistent candidate accounts and cloud resume storage.
+
+
+## Implemented initial diagnostics
+
+The first vertical currently supports PDF/DOCX upload, section extraction, common layout-risk flags, curated JD skill extraction, exact/alias matching with evidence, separate job alignment and readability estimates, baseline bullet-quality signals, and an extracted-text review panel. It does not yet include semantic embedding matching, LLM rewriting, user accounts, persistent resume history, or export.
