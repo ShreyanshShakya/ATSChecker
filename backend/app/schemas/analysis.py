@@ -21,6 +21,7 @@ class Requirement(BaseModel):
     category: str
     importance: str
     source_excerpt: str
+    match_terms: list[str] = Field(default_factory=list)
 
 
 class MatchEvidence(BaseModel):
