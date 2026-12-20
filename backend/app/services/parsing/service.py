@@ -14,7 +14,7 @@ def parse_resume(content: bytes, file_type: str) -> ResumeParseResponse:
     diagnostics: list[Diagnostic] = []
     try:
         if file_type == "pdf":
-            with pymupdf.open(stream=content, filetype="pdf") as document:
+            with pymupdf.open(stream=content, filetype="pdf") as document:  # type: ignore[no-untyped-call]
                 if document.is_encrypted:
                     raise ValueError("Encrypted PDFs are not supported.")
                 page_count = document.page_count
