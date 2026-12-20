@@ -174,8 +174,10 @@ export default function Home() {
     const link = document.createElement("a");
     link.href = url;
     link.download = "atschecker-analysis.json";
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function reset() {
