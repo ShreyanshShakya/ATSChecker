@@ -38,7 +38,7 @@ def test_image_only_resume_can_receive_a_readability_result() -> None:
                 {"code": "NO_EXTRACTABLE_TEXT", "severity": "warning", "message": "No selectable text."}
             ],
         },
-        job_description="Required: Python and SQL. This is a sufficiently long job description.",
+        job_description="We seek a curious and motivated teammate with strong collaboration skills.",
     )
     result = analyze(request)
     assert result.readability.score == 0
