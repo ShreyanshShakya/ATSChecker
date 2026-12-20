@@ -10,7 +10,7 @@ SKILL_TERMS = {
     "data analysis", "data engineering", "data visualization", "statistics",
     "pytorch", "tensorflow", "keras", "jax", "scikit-learn", "xgboost", "lightgbm",
     "catboost", "opencv", "hugging face", "transformers", "llm", "large language model",
-    "rag", "langchain", "llamaindex", "llamaindex", "openai api", "vector database",
+    "rag", "langchain", "llamaindex", "openai api", "vector database",
     "chromadb", "faiss", "pinecone", "weaviate", "elasticsearch",
     "pandas", "numpy", "scipy", "matplotlib", "plotly", "seaborn", "power bi",
     "tableau", "excel", "fastapi", "flask", "django", "spring boot", ".net",
