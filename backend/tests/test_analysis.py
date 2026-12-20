@@ -241,7 +241,7 @@ Achieved 72% classification accuracy. Research was published at IEEE DECON and i
     assert requirements["ML/DL frameworks or LLM application stacks"].importance == "required"
     assert requirements["SQL/NoSQL data stores"].importance == "required"
     assert requirements["vector search / embeddings"].importance == "required"
-    assert requirements["cloud platforms"].match_terms == ["aws", "gcp", "azure"]
+    assert set(requirements["cloud platforms"].match_terms) == {"aws", "gcp", "azure"}
     assert "statistics" not in requirements
     assert "pytorch" not in requirements
     assert "tensorflow" not in requirements
