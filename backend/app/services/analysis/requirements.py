@@ -3,12 +3,23 @@ import re
 from app.schemas.analysis import Requirement
 
 SKILL_TERMS = {
-    "python", "java", "javascript", "typescript", "sql", "postgresql", "mysql",
-    "machine learning", "deep learning", "natural language processing", "nlp",
-    "pytorch", "tensorflow", "scikit-learn", "pandas", "numpy", "power bi",
-    "tableau", "excel", "aws", "azure", "gcp", "docker", "kubernetes", "fastapi",
-    "flask", "rest api", "git", "linux", "spark", "hadoop", "llm", "rag",
-    "computer vision", "statistics", "data analysis", "data visualization",
+    "python", "java", "c++", "c#", "javascript", "typescript", "php", "kotlin",
+    "swift", "rust", "scala", "sql", "postgresql", "mysql", "sqlite", "mongodb",
+    "redis", "cassandra", "dynamodb", "oracle", "machine learning", "deep learning",
+    "natural language processing", "nlp", "computer vision", "data science",
+    "data analysis", "data engineering", "data visualization", "statistics",
+    "pytorch", "tensorflow", "keras", "jax", "scikit-learn", "xgboost", "lightgbm",
+    "catboost", "opencv", "hugging face", "transformers", "llm", "large language model",
+    "rag", "langchain", "llamaindex", "llamaindex", "openai api", "vector database",
+    "chromadb", "faiss", "pinecone", "weaviate", "elasticsearch",
+    "pandas", "numpy", "scipy", "matplotlib", "plotly", "seaborn", "power bi",
+    "tableau", "excel", "fastapi", "flask", "django", "spring boot", ".net",
+    "node.js", "react", "angular", "vue", "next.js", "express.js", "rest api",
+    "graphql", "microservices", "aws", "azure", "gcp", "amazon s3", "ec2",
+    "lambda", "sagemaker", "docker", "kubernetes", "terraform", "git",
+    "github actions", "jenkins", "ci/cd", "linux", "bash", "apache spark",
+    "pyspark", "hadoop", "airflow", "kafka", "dbt", "databricks", "snowflake",
+    "mlflow", "pytest", "unittest", "playwright", "nibabel", "quantlib",
 }
 
 
@@ -28,8 +39,10 @@ def extract_requirements(text: str) -> list[Requirement]:
             ) else "unspecified"
         )
         found = sorted(
-            (term for term in SKILL_TERMS
-             if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", lowered)),
+            (
+                term for term in SKILL_TERMS
+                if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", lowered)
+            ),
             key=lambda term: lowered.find(term),
         )
         for term in found:
@@ -39,7 +52,7 @@ def extract_requirements(text: str) -> list[Requirement]:
             seen.add(key)
             requirements.append(Requirement(
                 text=term,
-                category="skill",
+                category="technical_skill",
                 importance=importance,
                 source_excerpt=excerpt[:500],
             ))
