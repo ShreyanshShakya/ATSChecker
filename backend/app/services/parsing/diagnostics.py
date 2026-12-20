@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 import fitz
-from docx import Document
+from docx.document import Document as DocxDocument
 
 from app.schemas.resume import Diagnostic
 
@@ -83,7 +83,7 @@ def pdf_layout_diagnostics(document: fitz.Document) -> list[Diagnostic]:
     return findings
 
 
-def docx_layout_diagnostics(document: Document) -> list[Diagnostic]:
+def docx_layout_diagnostics(document: DocxDocument) -> list[Diagnostic]:
     findings: list[Diagnostic] = []
     if document.tables:
         findings.append(Diagnostic(
