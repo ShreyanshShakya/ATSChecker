@@ -1,6 +1,6 @@
 import re
 
-from app.schemas.analysis import MatchEvidence, RequirementMatch
+from app.schemas.analysis import MatchEvidence, Requirement, RequirementMatch
 
 ALIASES: dict[str, tuple[str, ...]] = {
     "natural language processing": ("nlp",),
@@ -15,50 +15,89 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "vector database": ("vector databases", "vector db", "vector dbs"),
     "ci/cd": ("continuous integration", "continuous delivery"),
     "apache spark": ("spark",),
+    "model context protocol": ("mcp",),
+    "human-in-the-loop": ("human in the loop", "human-in-loop"),
+    "multi-agent workflows": (
+        "multi-agent systems", "multi-agent ai systems", "multi agent systems",
+    ),
+    "asynchronous programming": ("async programming", "async workflows", "asyncio"),
+    "pydantic": ("pydantic v2",),
+    "graph rag": ("graphrag", "graph-rag"),
 }
 
 
-def match_requirement(requirement: str, sections: dict[str, str], full_text: str) -> RequirementMatch:
-    from app.schemas.analysis import Requirement
+def _find_evidence(
+    candidate: str,
+    content: str,
+    section: str,
+) -> MatchEvidence | None:
+    match = re.search(
+        r"(?<!\w)" + re.escape(candidate) + r"(?!\w)",
+        content,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    excerpt = content[max(0, match.start() - 100): min(len(content), match.end() + 140)]
+    return MatchEvidence(section=section, text=excerpt.strip())
 
-    candidates = (requirement, *ALIASES.get(requirement, ()))
+
+def match_requirement(
+    requirement: Requirement,
+    sections: dict[str, str],
+    full_text: str,
+) -> RequirementMatch:
+    accepted_terms = requirement.match_terms or []
+    candidates = list(dict.fromkeys([
+        *accepted_terms,
+        requirement.text,
+        *ALIASES.get(requirement.text, ()),
+    ]))
+    alternative_set = set(accepted_terms)
+
     for section, content in sections.items():
         for candidate in candidates:
-            match = re.search(
-                r"(?<!\w)" + re.escape(candidate) + r"(?!\w)", content, re.IGNORECASE
-            )
-            if match:
-                excerpt = content[max(0, match.start() - 100): min(len(content), match.end() + 140)]
-                return RequirementMatch(
-                    requirement=Requirement(
-                        text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
-                    ),
-                    status="matched",
-                    match_type="exact" if candidate == requirement else "alias",
-                    evidence=[MatchEvidence(section=section, text=excerpt.strip())],
-                    explanation="Found explicit evidence in the extracted resume section.",
+            evidence = _find_evidence(candidate, content, section)
+            if evidence:
+                match_type = (
+                    "alternative" if candidate in alternative_set
+                    else "exact" if candidate == requirement.text
+                    else "alias"
                 )
+                return RequirementMatch(
+                    requirement=requirement,
+                    status="matched",
+                    match_type=match_type,
+                    evidence=[evidence],
+                    explanation=(
+                        f"Found explicit evidence for {candidate!r} in the {section} section."
+                    ),
+                )
+
     for candidate in candidates:
-        match = re.search(
-            r"(?<!\w)" + re.escape(candidate) + r"(?!\w)", full_text, re.IGNORECASE
-        )
-        if match:
-            excerpt = full_text[max(0, match.start() - 100): min(len(full_text), match.end() + 140)]
-            return RequirementMatch(
-                requirement=Requirement(
-                    text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
-                ),
-                status="matched",
-                match_type="exact" if candidate == requirement else "alias",
-                evidence=[MatchEvidence(section="unclassified", text=excerpt.strip())],
-                explanation="Found explicit evidence in extracted text, but no section was assigned.",
+        evidence = _find_evidence(candidate, full_text, "unclassified")
+        if evidence:
+            match_type = (
+                "alternative" if candidate in alternative_set
+                else "exact" if candidate == requirement.text
+                else "alias"
             )
+            return RequirementMatch(
+                requirement=requirement,
+                status="matched",
+                match_type=match_type,
+                evidence=[evidence],
+                explanation=(
+                    "Found explicit evidence in extracted resume text, but no section was assigned."
+                ),
+            )
+
     return RequirementMatch(
-        requirement=Requirement(
-            text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
-        ),
+        requirement=requirement,
         status="not_found_in_resume",
         match_type="none",
         evidence=[],
-        explanation="No explicit evidence was found. This does not establish that the candidate lacks this skill.",
+        explanation=(
+            "No explicit evidence was found. This does not establish that the candidate lacks the skill."
+        ),
     )
