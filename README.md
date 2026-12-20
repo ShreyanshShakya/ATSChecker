@@ -1,95 +1,130 @@
 # ATSChecker
 
-An evidence-backed resume analysis platform for job seekers.
+**An evidence-backed resume and job-description analysis platform.**
 
 ATSChecker evaluates two separate questions:
-1. Can a document be extracted and interpreted reliably?
+
+1. Can a resume document be extracted and interpreted reliably?
 2. How closely does the candidate's documented experience align with a specific job description?
 
-It is **not** a prediction of any employer's proprietary ATS ranking or hiring decision.
+It is an independent diagnostic tool, **not** a prediction of any employer's proprietary ATS ranking or hiring decision.
 
-## Current status
+## Current capabilities
 
-**Milestone M0 — foundation and M1 — first analysis vertical** are being established.
+- Upload and parse PDF/DOCX resumes.
+- Extract text from PDF pages, DOCX paragraphs and tables.
+- Detect common resume sections (experience, projects, skills, education, summary and certifications).
+- Flag image-only or low-text documents and unrecognized section layouts.
+- Extract a bounded vocabulary of job-description skills.
+- Classify requirements as required, preferred or unspecified using conservative wording rules.
+- Match explicit skills and a small set of configured aliases.
+- Show resume text evidence for each positive match.
+- Calculate a transparent, weighted job-alignment estimate.
+- Return a separate set of document readability observations.
+- Process uploaded files transiently; no resume storage or database is used in this initial version.
 
-The first vertical focuses on reliable PDF/DOCX ingestion, structured resume extraction, job-description requirements, deterministic matching, explainable scoring, and actionable findings. The interface and later capabilities will build on these stable contracts.
+## Run with Docker
 
-## Product principles
+Requirements: Docker Desktop / Docker Engine with the Compose plugin.
 
-- Evidence before score: every match and finding should point to source text or a documented deterministic rule.
-- Separate document readability from job relevance.
-- Missing evidence means `not_found_in_resume`, not proof that a candidate lacks the skill.
-- Deterministic core: LLMs must not invent scores, skills, experience, or metrics.
-- Privacy by design: documents are processed transiently by default and are not logged.
-- Honest limitations: compatibility checks are heuristics, not guarantees about third-party ATS products.
+```bash
+git clone https://github.com/ShreyanshShakya/ATSChecker.git
+cd ATSChecker
+docker compose up --build
+```
 
-## Planned technology
+Open:
 
-- Backend: Python, FastAPI, Pydantic
-- Parsing: PyMuPDF and python-docx
-- Matching: normalized exact matching plus configurable semantic matching
-- Persistence: initially minimal; document contents are not retained by default
-- Frontend: Next.js / TypeScript in a subsequent milestone
-- Quality: pytest, Ruff, mypy, GitHub Actions, Docker
+- Web app: http://localhost:3000
+- Backend API: http://localhost:8000
+- OpenAPI docs: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
 
-## Local development
+Stop the application with `Ctrl+C`, then run `docker compose down`.
+
+## Run locally without Docker
+
+### Backend
 
 Requirements: Python 3.11+.
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell:
+.venv\\Scripts\\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
 pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-API docs: http://127.0.0.1:8000/docs
+### Frontend
 
-Health check: http://127.0.0.1:8000/health
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+# Copy .env.local.example to .env.local if you need to change the API URL.
+npm run dev
+```
+
+The web app expects the API at `http://127.0.0.1:8000/api/v1` by default.
 
 ## API workflow
 
-1. `POST /api/v1/resumes/parse` with a PDF or DOCX file.
-2. `POST /api/v1/analyses` with the extracted resume payload and a job description.
-3. Inspect the structured analysis: requirements, evidence-backed matches, independent readability findings, and score breakdown.
+1. `POST /api/v1/resumes/parse` with a multipart PDF/DOCX file in field `file`.
+2. Review the extracted text and detected sections.
+3. `POST /api/v1/analyses` with the extracted resume payload and a job description.
+4. Inspect requirements, evidence-backed matches, alignment breakdown, and readability observations.
 
-The parser endpoint returns extracted content to the caller; the application does not persist uploaded documents.
+The parser returns the extracted content to the caller. It does not persist uploaded files.
 
-## Repository layout
+## Scoring model
 
-```text
-backend/
-  app/
-    api/            HTTP routes and dependencies
-    core/           configuration and errors
-    schemas/         versioned request/response contracts
-    services/
-      parsing/      PDF/DOCX extraction and section detection
-      analysis/     requirement extraction, matching and scoring
-  tests/
-docs/
-  specifications/
-  architecture/
-evaluation/
-  fixtures/
-.github/workflows/
-```
+The initial job-alignment estimate weights matched requirements:
+
+| Requirement classification | Weight |
+|---|---:|
+| Required | 3.0 |
+| Preferred | 1.5 |
+| Unspecified | 1.0 |
+
+`matched importance weight / total extracted importance weight × 100`
+
+A positive match requires explicit resume evidence or a configured alias. Requirements not found in the document receive no match credit, but this is **not** evidence that the candidate lacks the skill. If no supported requirements are extracted, the score is null rather than misleadingly reported as zero or 100.
+
+The initial vocabulary is intentionally bounded and does not yet include semantic similarity, experience-level assessment, or broad skill taxonomy coverage. See [scoring specification](docs/specifications/scoring.md).
+
+## Product and architecture
+
+- [Product specification](docs/specifications/product.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [API contract](docs/specifications/api.md)
+- [Evaluation strategy](docs/evaluation/strategy.md)
 
 ## Roadmap
 
-- M0: repository foundation, architecture and API contracts
-- M1: robust resume ingestion and structured extraction
-- M2: ATS readability and parsing diagnostics
-- M3: job description intelligence
-- M4: evidence-backed matching and scoring
-- M5: content quality and safe recommendations
-- M6: user interface, history and export
-- M7: evaluation, hardening and deployment
+- M0 — repository foundation, architecture and API contracts
+- M1 — resume ingestion and structured extraction
+- M2 — ATS readability and parsing diagnostics
+- M3 — job-description intelligence
+- M4 — evidence-backed matching and scoring
+- M5 — content quality and safe recommendations
+- M6 — richer UI, analysis history and export
+- M7 — evaluation, hardening and deployment
 
-See [architecture](docs/architecture/overview.md) and [product specification](docs/specifications/product.md).
+## Trust, privacy and limitations
 
-## Disclaimer
+- Resume files are processed for the request and are not saved by the application.
+- Do not upload documents you are not authorized to process.
+- No resume content is logged intentionally.
+- This version uses deterministic rules and a bounded phrase vocabulary; it is not an LLM-based evaluator.
+- Layout checks are heuristics, not guarantees about how Workday, Greenhouse, Lever or another ATS will interpret a particular file.
+- No score guarantees parsing success, interview selection or hiring outcomes.
+- Always review extracted details and verify that any future recommendations accurately represent your experience.
 
-ATSChecker provides an independent heuristic assessment. Different employers configure their recruitment systems differently. No score can guarantee parsing success, interview selection, or hiring outcomes.
+## License
+
+No license has been added yet. Until one is selected, standard copyright applies.
