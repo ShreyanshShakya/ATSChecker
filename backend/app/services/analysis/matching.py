@@ -6,6 +6,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "natural language processing": ("nlp",),
     "scikit-learn": ("sklearn", "scikit learn"),
     "postgresql": ("postgres",),
+    "postgres": ("postgresql",),
     "rest api": ("restful api", "rest apis"),
     "machine learning": ("ml",),
     "large language model": ("large language models", "llm", "llms"),
@@ -24,9 +25,15 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "pydantic": ("pydantic v2",),
     "graph rag": ("graphrag", "graph-rag"),
     "LLM APIs": ("ollama", "openrouter", "llm api", "openai api", "anthropic api"),
+    "LLM application stacks": (
+        "llm-powered applications", "llm powered applications", "llm applications",
+        "ollama", "qwen", "openrouter",
+    ),
     "cloud platforms": ("amazon web services", "microsoft azure", "google cloud platform"),
     "agent frameworks": ("langchain", "llamaindex"),
     "observability tools": ("opentelemetry", "open telemetry"),
+    "version control": ("git", "github", "svn"),
+    "apis": ("api", "rest api", "rest apis"),
     "aws": ("amazon web services",),
     "azure": ("microsoft azure",),
     "gcp": ("google cloud platform",),
@@ -49,6 +56,14 @@ def _find_evidence(
     return MatchEvidence(section=section, text=excerpt.strip())
 
 
+def _match_type(candidate: str, requirement: Requirement, alternative_set: set[str]) -> str:
+    if candidate in alternative_set:
+        return "alternative"
+    if candidate == requirement.text:
+        return "exact"
+    return "alias"
+
+
 def match_requirement(
     requirement: Requirement,
     sections: dict[str, str],
@@ -68,15 +83,15 @@ def match_requirement(
     ]))
     alternative_set = set(accepted_terms)
 
-    for section, content in sections.items():
+    ordered_sections = list(sections.items())
+    if requirement.category == "education":
+        ordered_sections.sort(key=lambda item: item[0] != "education")
+
+    for section, content in ordered_sections:
         for candidate in candidates:
             evidence = _find_evidence(candidate, content, section)
             if evidence:
-                match_type = (
-                    "alternative" if candidate in alternative_set
-                    else "exact" if candidate == requirement.text
-                    else "alias"
-                )
+                match_type = _match_type(candidate, requirement, alternative_set)
                 return RequirementMatch(
                     requirement=requirement,
                     status="matched",
@@ -90,11 +105,7 @@ def match_requirement(
     for candidate in candidates:
         evidence = _find_evidence(candidate, full_text, "unclassified")
         if evidence:
-            match_type = (
-                "alternative" if candidate in alternative_set
-                else "exact" if candidate == requirement.text
-                else "alias"
-            )
+            match_type = _match_type(candidate, requirement, alternative_set)
             return RequirementMatch(
                 requirement=requirement,
                 status="matched",
