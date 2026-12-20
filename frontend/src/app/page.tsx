@@ -1,10 +1,9 @@
 "use client";
 
-import { ChangeEvent, DragEvent, useMemo, useState } from "react";
+import { ChangeEvent, CSSProperties, DragEvent, useMemo, useState } from "react";
 import {
-  AlertCircle, ArrowRight, BadgeCheck, BriefcaseBusiness, Check, CircleHelp,
-  FileText, FileUp, Info, LayoutDashboard, RefreshCw, ScanSearch, ShieldCheck,
-  Sparkles, Trash2, UploadCloud, X,
+  AlertCircle, ArrowRight, BadgeCheck, Check, CircleHelp, FileText, Info,
+  LayoutDashboard, RefreshCw, ScanSearch, ShieldCheck, Sparkles, Trash2, UploadCloud,
 } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
@@ -199,7 +198,7 @@ export default function Home() {
                 <div className="file-chip">
                   <div className="file-icon"><FileText size={19} /></div>
                   <div className="file-info"><strong>{file.name}</strong><span>{(file.size / 1024).toFixed(0)} KB · Ready to parse</span></div>
-                  <button aria-label="Remove resume" onClick={() => chooseFile(undefined)} style={{ border: 0, background: "transparent", color: "#829087" }}><Trash2 size={16} /></button>
+                  <button aria-label="Remove resume" onClick={() => { setFile(null); setParsed(null); setAnalysis(null); }} style={{ border: 0, background: "transparent", color: "#829087" }}><Trash2 size={16} /></button>
                 </div>
               )}
 
@@ -228,7 +227,7 @@ export default function Home() {
               <>
                 <section className="card">
                   <div className="result-top">
-                    <div className="score-ring" style={{ "--score": `${score ?? 0}%` } as React.CSSProperties}>
+                    <div className="score-ring" style={{ "--score": `${score ?? 0}%` } as CSSProperties}>
                       <div className="score-inner"><strong>{score === null ? "—" : Math.round(score)}</strong><span>Match estimate</span></div>
                     </div>
                     <div className="result-copy">
