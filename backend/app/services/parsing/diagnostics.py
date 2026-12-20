@@ -15,7 +15,7 @@ def pdf_layout_diagnostics(document: pymupdf.Document) -> list[Diagnostic]:
     small_text_found = False
 
     for page_number in range(document.page_count):
-        page = document.load_page(page_number)
+        page = document.load_page(page_number)  # type: ignore[no-untyped-call]
         width = page.rect.width
         height = page.rect.height
         blocks = [
