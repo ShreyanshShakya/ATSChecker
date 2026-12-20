@@ -261,7 +261,9 @@ def extract_requirements(text: str) -> list[Requirement]:
                     group_match.group(1).lower() if group_match.lastindex else lowered
                 )
                 terms = [
-                    term for term in accepted_terms if _contains_term(options_text, term)
+                    term for term in accepted_terms
+                    if _contains_term(options_text, term)
+                    or (term == "postgresql" and _contains_term(options_text, "postgres"))
                 ]
                 if label in {"REST/gRPC APIs", "vector search / embeddings"}:
                     terms = list(accepted_terms)
