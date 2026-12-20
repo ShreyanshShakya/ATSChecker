@@ -4,7 +4,7 @@ from uuid import uuid4
 import fitz
 from docx import Document
 
-from app.schemas.resume import Diagnostic, ResumeParseResponse
+from app.schemas.resume import Diagnostic, ResumeParseResponse, Section
 from app.services.parsing.sections import detect_sections
 
 
@@ -45,7 +45,7 @@ def parse_resume(content: bytes, file_type: str) -> ResumeParseResponse:
             severity="warning",
             message="No selectable text was extracted. This may be a scanned or image-only document.",
         ))
-    sections = [{"name": name, "text": body} for name, body in detect_sections(extracted)]
+    sections = [Section(name=name, text=body) for name, body in detect_sections(extracted)]
     if not sections and extracted:
         diagnostics.append(Diagnostic(
             code="NO_STANDARD_SECTIONS",
