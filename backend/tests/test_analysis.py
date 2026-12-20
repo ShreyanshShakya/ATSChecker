@@ -75,7 +75,7 @@ def test_repeated_jd_skill_uses_highest_requirement_priority_once() -> None:
     python = [item for item in result.requirements if item.text == "python"]
     assert len(python) == 1
     assert python[0].importance == "required"
-    assert sum(item.text == "python" for item in result.matches) == 1
+    assert sum(item.requirement.text == "python" for item in result.matches) == 1
 
 
 def test_alias_match_requires_explicit_resume_evidence() -> None:
