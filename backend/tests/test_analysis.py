@@ -61,3 +61,33 @@ def test_content_quality_requires_measurement_evidence_not_dates() -> None:
     result = analyze(request)
     assert result.content_quality.bullets_analyzed == 2
     assert result.content_quality.quantified_bullets == 1
+
+
+def test_repeated_jd_skill_uses_highest_requirement_priority_once() -> None:
+    request = AnalysisRequest(
+        resume={"extracted_text": "Python and Docker experience", "sections": {"skills": "Python, Docker"}},
+        job_description=(
+            "Python is a preferred skill. "
+            "Must have experience with Python and Docker."
+        ),
+    )
+    result = analyze(request)
+    python = [item for item in result.requirements if item.text == "python"]
+    assert len(python) == 1
+    assert python[0].importance == "required"
+    assert sum(item.text == "python" for item in result.matches) == 1
+
+
+def test_alias_match_requires_explicit_resume_evidence() -> None:
+    request = AnalysisRequest(
+        resume={
+            "extracted_text": "Databases: Postgres",
+            "sections": {"skills": "Databases: Postgres"},
+        },
+        job_description="PostgreSQL is required for this position and will be used daily.",
+    )
+    result = analyze(request)
+    postgres = next(item for item in result.matches if item.requirement.text == "postgresql")
+    assert postgres.status == "matched"
+    assert postgres.match_type == "alias"
+    assert postgres.evidence[0].text
