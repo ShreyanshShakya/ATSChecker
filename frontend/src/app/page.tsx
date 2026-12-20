@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, CSSProperties, DragEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { ChangeEvent, CSSProperties, DragEvent } from "react";
 import {
   AlertCircle, ArrowRight, BadgeCheck, Check, CircleHelp, FileText, Info,
   LayoutDashboard, RefreshCw, ScanSearch, ShieldCheck, Sparkles, Trash2, UploadCloud,
