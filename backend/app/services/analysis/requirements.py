@@ -84,7 +84,7 @@ ALTERNATIVE_GROUPS: tuple[
         "vector/graph stores",
         re.compile(r"\bvector\s*/\s*graph\s+stores?\s*\(([^)]*)\)", re.IGNORECASE),
         (
-            "postgres", "pgvector", "qdrant", "pinecone", "redis", "neo4j",
+            "postgresql", "pgvector", "qdrant", "pinecone", "redis", "neo4j",
             "chromadb", "faiss", "weaviate",
         ),
         "technical_skill",
