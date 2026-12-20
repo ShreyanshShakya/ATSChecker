@@ -37,7 +37,16 @@ jobs:
           done
           curl -fsS http://localhost:8000/health
           curl -fsS http://localhost:8000/openapi.json >/dev/null
-          curl -fsS http://localhost:3000/ | grep -q "ATSChecker"
+          frontend_ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/ -o /tmp/atschecker-frontend.html; then
+              frontend_ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$frontend_ready" = true
+          grep -q "ATSChecker" /tmp/atschecker-frontend.html
       - name: Stop application stack
         if: always()
         run: docker compose down --volumes
