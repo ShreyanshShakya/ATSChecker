@@ -1,4 +1,7 @@
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from io import BytesIO
+from zipfile import BadZipFile, ZipFile
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 
 from app.core.config import settings
 from app.schemas.analysis import AnalysisRequest, AnalysisResponse
@@ -8,27 +11,50 @@ from app.services.parsing.service import parse_resume
 
 api_router = APIRouter()
 
+MIME_TYPES = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+
+def _validate_file_signature(content: bytes, suffix: str) -> None:
+    if suffix == ".pdf":
+        if b"%PDF-" not in content[:1024]:
+            raise HTTPException(status_code=415, detail="The uploaded file is not a valid PDF.")
+        return
+
+    try:
+        with ZipFile(BytesIO(content)) as archive:
+            names = set(archive.namelist())
+            if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                raise HTTPException(status_code=415, detail="The DOCX package is missing required Word parts.")
+            total_uncompressed = sum(info.file_size for info in archive.infolist())
+            if total_uncompressed > 40 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="The DOCX expands beyond the allowed processing limit.")
+    except BadZipFile as exc:
+        raise HTTPException(status_code=415, detail="The uploaded DOCX file is not a valid Office document.") from exc
+
 
 @api_router.post("/resumes/parse", response_model=ResumeParseResponse, tags=["resumes"])
 async def parse_resume_route(file: UploadFile = File(...)) -> ResumeParseResponse:
-    allowed = {
-        "application/pdf": ".pdf",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
-    }
-    suffix = "." + (file.filename or "").rsplit(".", 1)[-1].lower() if "." in (file.filename or "") else ""
-    if suffix not in {".pdf", ".docx"}:
+    filename = file.filename or ""
+    suffix = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    if suffix not in MIME_TYPES:
         raise HTTPException(status_code=415, detail="Only PDF and DOCX files are supported.")
 
-    content = await file.read(settings.max_upload_size_mb * 1024 * 1024 + 1)
-    if len(content) > settings.max_upload_size_mb * 1024 * 1024:
+    max_bytes = settings.max_upload_size_mb * 1024 * 1024
+    content = await file.read(max_bytes + 1)
+    await file.close()
+    if len(content) > max_bytes:
         raise HTTPException(status_code=413, detail="File exceeds the configured upload limit.")
     if not content:
         raise HTTPException(status_code=400, detail="The uploaded file is empty.")
 
-    expected_mime = allowed[suffix == ".pdf" and "application/pdf" or "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
+    expected_mime = MIME_TYPES[suffix]
     if file.content_type and file.content_type not in {expected_mime, "application/octet-stream"}:
         raise HTTPException(status_code=415, detail="File extension and media type do not agree.")
 
+    _validate_file_signature(content, suffix)
     try:
         return parse_resume(content, suffix[1:])
     except ValueError as exc:
