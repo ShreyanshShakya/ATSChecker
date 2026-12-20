@@ -1,5 +1,7 @@
 from app.schemas.analysis import AnalysisRequest, AnalysisResponse, RequirementMatch, ScoreBreakdown
+from app.services.analysis.content_quality import analyze_content_quality
 from app.services.analysis.matching import match_requirement
+from app.services.analysis.readability import assess_readability
 from app.services.analysis.requirements import extract_requirements
 
 
@@ -35,23 +37,24 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
             total_weight=total_weight, excluded_for_review=0,
         )
 
-    findings: list[str] = []
-    if len(request.resume.extracted_text.strip()) < 300:
-        findings.append("Very little text was extracted; verify that the document is complete and text-based.")
-    if not request.resume.sections:
-        findings.append("No recognized resume sections were supplied.")
-    if not findings:
-        findings.append("Basic text and section checks completed; this is not a vendor-specific ATS simulation.")
+    readability = assess_readability(request.resume)
+    content_quality = analyze_content_quality(request.resume)
+    readability_findings = [item.message for item in readability.findings]
+    if not readability_findings:
+        readability_findings.append("No configured parsing-risk heuristics were triggered.")
 
     return AnalysisResponse(
         requirements=requirements,
         matches=matches,
         alignment=alignment,
-        readability_findings=findings,
+        readability=readability,
+        content_quality=content_quality,
+        readability_findings=readability_findings,
         limitations=[
-            "This is a heuristic assessment, not a score from an employer's ATS.",
-            "Only a bounded skill vocabulary is detected in this initial version.",
+            "The job-alignment and readability scores are independent heuristics, not scores from an employer's ATS.",
+            "Only a bounded skill vocabulary is detected; unsupported requirements may not appear in the match report.",
             "Absence of a term in the resume is not proof that the candidate lacks the skill.",
             "Semantic equivalence and experience-level fit are not evaluated in this version.",
+            "Content quality checks identify writing signals; they do not judge the truth or impact of a candidate's achievements.",
         ],
     )
