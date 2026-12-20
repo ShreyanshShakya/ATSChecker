@@ -1,6 +1,6 @@
 from io import BytesIO
 
-import fitz
+import pymupdf
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -15,7 +15,7 @@ def test_health() -> None:
 
 
 def test_parse_resume_endpoint() -> None:
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
     page.insert_text((72, 72), "SKILLS\nPython and SQL")
     content = document.tobytes()
