@@ -1,7 +1,7 @@
 from io import BytesIO
 from uuid import uuid4
 
-import fitz
+import pymupdf
 from docx import Document
 
 from app.schemas.resume import Diagnostic, ResumeParseResponse, Section
@@ -14,7 +14,7 @@ def parse_resume(content: bytes, file_type: str) -> ResumeParseResponse:
     diagnostics: list[Diagnostic] = []
     try:
         if file_type == "pdf":
-            with fitz.open(stream=content, filetype="pdf") as document:
+            with pymupdf.open(stream=content, filetype="pdf") as document:
                 if document.is_encrypted:
                     raise ValueError("Encrypted PDFs are not supported.")
                 page_count = document.page_count
@@ -34,7 +34,7 @@ def parse_resume(content: bytes, file_type: str) -> ResumeParseResponse:
             extracted = "\n".join([*paragraphs, *table_rows])
         else:
             raise ValueError("Unsupported document type.")
-    except (fitz.FileDataError, fitz.EmptyFileError) as exc:
+    except (pymupdf.FileDataError, pymupdf.EmptyFileError) as exc:
         raise ValueError("The PDF is malformed or cannot be read.") from exc
     except Exception as exc:
         if isinstance(exc, ValueError):
