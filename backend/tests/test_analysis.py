@@ -27,3 +27,37 @@ def test_empty_supported_requirements_returns_null_score() -> None:
     result = analyze(request)
     assert result.alignment.score is None
     assert result.alignment.total_weight == 0
+
+
+def test_image_only_resume_can_receive_a_readability_result() -> None:
+    request = AnalysisRequest(
+        resume={
+            "extracted_text": "",
+            "sections": {},
+            "document_diagnostics": [
+                {"code": "NO_EXTRACTABLE_TEXT", "severity": "warning", "message": "No selectable text."}
+            ],
+        },
+        job_description="Required: Python and SQL. This is a sufficiently long job description.",
+    )
+    result = analyze(request)
+    assert result.readability.score == 0
+    assert result.alignment.score is None
+
+
+def test_content_quality_requires_measurement_evidence_not_dates() -> None:
+    request = AnalysisRequest(
+        resume={
+            "extracted_text": "Experience",
+            "sections": {
+                "experience": (
+                    "- Developed an internal tool during 2025 to support daily reporting workflows.\n"
+                    "- Improved reporting latency by 35% through automated data processing."
+                )
+            },
+        },
+        job_description="Build tools and collaborate with the engineering team in this role.",
+    )
+    result = analyze(request)
+    assert result.content_quality.bullets_analyzed == 2
+    assert result.content_quality.quantified_bullets == 1
