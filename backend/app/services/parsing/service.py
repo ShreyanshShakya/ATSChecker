@@ -6,6 +6,7 @@ from docx import Document
 
 from app.schemas.resume import Diagnostic, ResumeParseResponse, Section
 from app.services.parsing.diagnostics import docx_layout_diagnostics, pdf_layout_diagnostics
+from app.services.parsing.diagnostics import docx_layout_diagnostics, pdf_layout_diagnostics
 from app.services.parsing.sections import detect_sections
 
 
@@ -21,6 +22,7 @@ def parse_resume(content: bytes, file_type: str) -> ResumeParseResponse:
                 if page_count == 0:
                     raise ValueError("The PDF contains no pages.")
                 extracted = "\n".join(page.get_text("text") for page in document)
+                diagnostics.extend(pdf_layout_diagnostics(document))
                 diagnostics.extend(pdf_layout_diagnostics(document))
         elif file_type == "docx":
             document = Document(BytesIO(content))
