@@ -8,6 +8,13 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "postgresql": ("postgres",),
     "rest api": ("restful api", "rest apis"),
     "machine learning": ("ml",),
+    "large language model": ("large language models", "llm", "llms"),
+    "hugging face": ("huggingface",),
+    "node.js": ("nodejs",),
+    "express.js": ("express",),
+    "vector database": ("vector databases", "vector db", "vector dbs"),
+    "ci/cd": ("continuous integration", "continuous delivery"),
+    "apache spark": ("spark",),
 }
 
 
@@ -24,7 +31,7 @@ def match_requirement(requirement: str, sections: dict[str, str], full_text: str
                 excerpt = content[max(0, match.start() - 100): min(len(content), match.end() + 140)]
                 return RequirementMatch(
                     requirement=Requirement(
-                        text=requirement, category="skill", importance="unspecified", source_excerpt=""
+                        text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
                     ),
                     status="matched",
                     match_type="exact" if candidate == requirement else "alias",
@@ -39,7 +46,7 @@ def match_requirement(requirement: str, sections: dict[str, str], full_text: str
             excerpt = full_text[max(0, match.start() - 100): min(len(full_text), match.end() + 140)]
             return RequirementMatch(
                 requirement=Requirement(
-                    text=requirement, category="skill", importance="unspecified", source_excerpt=""
+                    text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
                 ),
                 status="matched",
                 match_type="exact" if candidate == requirement else "alias",
@@ -48,7 +55,7 @@ def match_requirement(requirement: str, sections: dict[str, str], full_text: str
             )
     return RequirementMatch(
         requirement=Requirement(
-            text=requirement, category="skill", importance="unspecified", source_excerpt=""
+            text=requirement, category="technical_skill", importance="unspecified", source_excerpt=""
         ),
         status="not_found_in_resume",
         match_type="none",
