@@ -46,8 +46,8 @@ Request:
 `extracted_text` may be empty so that image-only documents can still receive a readability result. `document_diagnostics`, `file_type`, and `page_count` are optional inputs; they are normally populated from the parse endpoint response.
 
 Response includes:
-- Extracted requirements and importance classification.
-- Match status, match type, and evidence excerpts.
+- Extracted qualifications and requirements, including category (`education` or `technical_skill`), importance classification, source excerpts, and accepted `match_terms` for grouped alternatives.
+- Match status, match type (`exact`, `alternative`, or `alias`), and evidence excerpts.
 - Weighted job alignment estimate and calculation details.
 - Independent document readability score, formula, penalties, and findings.
 - Content-quality bullet counts, metric-evidence ratio, and bounded review suggestions.

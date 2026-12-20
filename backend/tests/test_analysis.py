@@ -147,3 +147,122 @@ Preferred Qualifications
     assert "aws" not in requirements
     assert "azure" not in requirements
     assert "gcp" not in requirements
+
+
+def test_actual_ai_engine_jd_and_sanitized_resume_regression() -> None:
+    job_description = """Role Overview
+We’re looking for an AI Engineer to take AI capabilities from prototype to reliable, scalable production.
+You’ll bridge model research and software engineering—building APIs, orchestration workflows, evaluation harnesses, and monitoring.
+
+Key Responsibilities
+• Design, build, and deploy AI-powered features, microservices, and APIs.
+• Develop LLM workflows—such as retrieval-augmented generation (RAG), tool-using agents, prompt/context pipelines, and fine-tuning where warranted.
+• Partner with data scientists and backend engineers on data pipelines, model integration, latency optimization, and caching.
+• Implement evaluations, guardrails, access controls, and observability (drift, cost, safety, and failure modes).
+• Document architecture trade-offs and translate technical constraints for product and business stakeholders.
+
+Required Qualifications
+• Bachelor’s or Master’s degree in Computer Science, Engineering, Math/Statistics, or equivalent practical experience.
+• Strong Python and software engineering fundamentals (APIs, testing, version control, system design).
+• Hands-on experience with ML/DL frameworks (e.g., PyTorch, TensorFlow, Hugging Face) and/or LLM application stacks.
+• Familiarity with data stores (SQL/NoSQL) and vector search/embeddings for retrieval workflows.
+• Experience shipping and monitoring services on cloud platforms (AWS, GCP, or Azure) and containers (e.g., Docker).
+
+Nice-to-Haves
+• MLOps/LLMOps tooling (experiment tracking, CI/CD for models, automated evals).
+• Security/red-teaming experience for AI systems (prompt injection defenses, data-leakage prevention).
+• Domain experience in NLP, computer vision, multimodal systems, or speech.
+"""
+    projects = """AgentForge – Multi-Agent Software Engineering Assistant
+Python | Ollama | Qwen | Embeddings | Semantic Retrieval
+• Purpose:
+Build a local AI assistant that supports software engineering tasks through specialized agents and reusable project context.
+• Action:
+Implemented specialized Analyst, Architect, Planner, Critic, and Consensus agents for task analysis, planning, and review. Developed persistent project memory using nomic-embed-text, cosine-similarity retrieval, relevance ranking, and keyword fallback.
+• Result:
+Established a reusable context-retrieval workflow that surfaces relevant project decisions, architecture details, code patterns, requirements, and previous error fixes for subsequent tasks.
+Aster – AI Research Orchestration System
+Node.js | FastAPI | Docker | Distributed ML Training
+• Purpose:
+Develop an auditable research workflow connecting research questions, hypothesis development, experiment execution, result analysis, and report generation.
+• Action:
+Integrated a Node.js research orchestrator with FastAPI services and Docker-based infrastructure.
+Worked on research execution workflows, backend integration, and connectivity with distributed machine learning training components.
+• Result:
+Advanced an end-to-end orchestration workflow linking research planning and experiment execution with backend services and report-generation components.
+Speech Emotion Recognition Using CNN
+Python | TensorFlow | CNN | MFCC
+• Purpose:
+Classify emotional states from speech recordings to support automated speech emotion analysis.
+• Action:
+Extracted Mel-Frequency Cepstral Coefficients (MFCCs) as audio features and developed a CNN-based emotion classification model using TensorFlow.
+• Result:
+Achieved 72% classification accuracy. Research was published at IEEE DECON and indexed on IEEE Xplore."""
+    experience = """• Conducted AI market and competitive research across 50+ companies, examining industry developments and AI solutions.
+• Prepared 10+ technical presentations and research reports to communicate findings and support research activities."""
+    resume = {
+        "extracted_text": (
+            "Computer Science undergraduate with LLM-powered applications and Python. "
+            "B.Tech in Computer Science and Engineering. "
+            "Python, Java, SQL, Ollama, Qwen, embeddings, semantic retrieval, RAG, "
+            "FastAPI, REST APIs, Docker, Git, Redis, PostgreSQL, TensorFlow, PyTorch. "
+            + projects + "\n" + experience
+        ),
+        "sections": {
+            "summary": (
+                "Computer Science undergraduate with LLM-powered applications and Python. "
+                "Experienced in integrating LLMs with backend services and building AI workflows "
+                "using Python, Ollama, Qwen, FastAPI and Docker."
+            ),
+            "education": "B.Tech in Computer Science and Engineering. Expected June 2027.",
+            "skills": (
+                "Programming: Python, Java, SQL\n"
+                "Agentic AI: Multi-Agent Systems, Agent Orchestration, Autonomous Workflows, Prompt Engineering\n"
+                "LLMs and Memory: Ollama, Qwen, Embeddings, Semantic Retrieval, Persistent Project Memory, RAG\n"
+                "Backend and Infrastructure: FastAPI, Node.js, REST APIs, Docker, Git, Redis, PostgreSQL\n"
+                "Machine Learning: TensorFlow, PyTorch, CNN, MFCC, XGBoost, Scikit-learn"
+            ),
+            "projects": projects,
+            "experience": experience,
+        },
+    }
+    result = analyze(AnalysisRequest(resume=resume, job_description=job_description))
+    requirements = {item.text: item for item in result.requirements}
+    matches = {item.requirement.text: item for item in result.matches}
+
+    # Importance follows each actual JD section, including a standalone Nice-to-Haves heading.
+    assert requirements["python"].importance == "required"
+    assert requirements["relevant degree or equivalent experience"].importance == "required"
+    assert requirements["MLOps/LLMOps tooling"].importance == "preferred"
+    assert requirements["AI security / red-teaming"].importance == "preferred"
+    assert requirements["AI domain experience"].importance == "preferred"
+
+    # Compound qualifications are grouped rather than scored as isolated examples.
+    assert requirements["ML/DL frameworks or LLM application stacks"].importance == "required"
+    assert requirements["SQL/NoSQL data stores"].importance == "required"
+    assert requirements["vector search / embeddings"].importance == "required"
+    assert set(requirements["cloud platforms"].match_terms) == {"aws", "gcp", "azure"}
+    assert "statistics" not in requirements
+    assert "pytorch" not in requirements
+    assert "tensorflow" not in requirements
+    assert "hugging face" not in requirements
+    assert "nlp" not in requirements
+    assert "computer vision" not in requirements
+    assert "latency" not in requirements
+
+    # Evidence must be found in the appropriate resume sections.
+    assert matches["relevant degree or equivalent experience"].status == "matched"
+    assert matches["relevant degree or equivalent experience"].evidence[0].section == "education"
+    assert matches["ML/DL frameworks or LLM application stacks"].status == "matched"
+    assert matches["SQL/NoSQL data stores"].status == "matched"
+    assert matches["vector search / embeddings"].status == "matched"
+    assert matches["version control"].status == "matched"
+    assert matches["version control"].match_type == "alias"
+    assert matches["cloud platforms"].status == "not_found_in_resume"
+    assert matches["AI domain experience"].status == "matched"
+    assert matches["AI domain experience"].match_type == "alternative"
+
+    # Wrapped PDF Action/Result blocks are recombined; Purpose blocks are not counted as achievements.
+    assert result.content_quality.bullets_analyzed == 8
+    assert result.content_quality.quantified_bullets == 3
+    assert result.content_quality.quantified_bullet_ratio == 37.5
