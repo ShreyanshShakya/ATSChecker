@@ -10,11 +10,11 @@ VAGUE_PATTERNS = (
     (re.compile(r"\bfamiliar with\b|\bexposure to\b", re.IGNORECASE), "This describes familiarity rather than demonstrated application."),
 )
 ACTION_STARTS = {
-    "built", "created", "developed", "designed", "deployed", "implemented",
-    "engineered", "optimized", "automated", "analyzed", "analysed", "trained",
-    "evaluated", "integrated", "led", "launched", "reduced", "increased",
-    "improved", "processed", "managed", "delivered", "tested", "migrated",
-    "maintained", "orchestrated", "streamlined", "generated",
+    "built", "build", "created", "developed", "design", "designed", "deployed", "implemented",
+    "engineered", "optimized", "automated", "analyzed", "analysed", "trained", "evaluated",
+    "integrated", "led", "launched", "reduced", "increased", "improved", "processed", "managed",
+    "delivered", "tested", "migrated", "maintained", "orchestrated", "streamlined", "generated",
+    "extracted", "achieved", "conducted", "prepared", "established", "advanced",
 }
 BULLET_MARKERS = ("•", "●", "▪", "◦", "-", "–", "—", "*")
 METRIC_PATTERN = re.compile(
@@ -36,23 +36,64 @@ def _has_metric_evidence(text: str) -> bool:
     return bool(METRIC_PATTERN.search(text) or RESULT_NUMBER_PATTERN.search(text))
 
 
+def _marked_bullet_blocks(section_text: str) -> list[str]:
+    blocks: list[str] = []
+    current: list[str] = []
+
+    for raw_line in section_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith(BULLET_MARKERS):
+            if current:
+                blocks.append(" ".join(current))
+            current = [line.lstrip("".join(BULLET_MARKERS)).strip()]
+        elif current:
+            # PDF and DOCX parsers often wrap one displayed bullet across several lines.
+            current.append(line)
+
+    if current:
+        blocks.append(" ".join(current))
+    return blocks
+
+
 def _candidate_bullets(sections: dict[str, str]) -> list[str]:
     candidates: list[str] = []
     for section_name in ("experience", "projects"):
         section_text = sections.get(section_name, "")
+        if not section_text.strip():
+            continue
+
+        has_markers = any(
+            line.strip().startswith(BULLET_MARKERS)
+            for line in section_text.splitlines()
+        )
+        if has_markers:
+            blocks = _marked_bullet_blocks(section_text)
+            for block in blocks:
+                normalized = re.sub(r"\s+", " ", block).strip()
+                label = re.match(r"^(purpose|action|result)\s*:\s*", normalized, re.IGNORECASE)
+                if label and label.group(1).lower() == "purpose":
+                    # Purpose statements describe the project; Action and Result blocks
+                    # carry the achievement evidence this diagnostic is intended to assess.
+                    continue
+                if label:
+                    normalized = normalized[label.end():].strip()
+                if 35 <= len(normalized) <= 500:
+                    candidates.append(normalized)
+            continue
+
+        # Fallback for document formats whose list styling is not emitted as text markers.
         for raw_line in section_text.splitlines():
-            line = raw_line.strip()
-            if not line:
-                continue
-            had_marker = line.startswith(BULLET_MARKERS)
-            line = line.lstrip("".join(BULLET_MARKERS)).strip()
+            line = re.sub(r"\s+", " ", raw_line.strip())
             if not 35 <= len(line) <= 500:
                 continue
             first_word = re.sub(r"[^a-z]", "", line.lower().split(maxsplit=1)[0])
-            if had_marker or first_word in ACTION_STARTS or any(
+            if first_word in ACTION_STARTS or any(
                 pattern.search(line) for pattern, _ in VAGUE_PATTERNS
             ):
                 candidates.append(line)
+
     return candidates
 
 
