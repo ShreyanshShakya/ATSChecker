@@ -1,4 +1,5 @@
 from io import BytesIO
+from typing import Annotated
 from zipfile import BadZipFile, ZipFile
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -36,7 +37,7 @@ def _validate_file_signature(content: bytes, suffix: str) -> None:
 
 
 @api_router.post("/resumes/parse", response_model=ResumeParseResponse, tags=["resumes"])
-async def parse_resume_route(file: UploadFile = File(...)) -> ResumeParseResponse:
+async def parse_resume_route(file: Annotated[UploadFile, File()]) -> ResumeParseResponse:
     filename = file.filename or ""
     suffix = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if suffix not in MIME_TYPES:
