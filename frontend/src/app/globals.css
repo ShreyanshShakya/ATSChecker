@@ -72,7 +72,7 @@ textarea::placeholder { color: #a1ada6; }
 .score-inner span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .result-copy h2 { margin: 0 0 7px; font: 700 18px "Manrope",sans-serif; letter-spacing: -.5px; }
 .result-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-.mini-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; padding: 0 23px 21px; }
+.mini-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; padding: 0 23px 21px; }
 .stat { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 .stat strong { display: block; font: 700 18px "Manrope",sans-serif; }
 .stat span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
@@ -97,7 +97,7 @@ textarea::placeholder { color: #a1ada6; }
 .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 850px) { .layout { grid-template-columns: 1fr; } .hero { align-items: flex-start; flex-direction: column; } .hero-note { display: none; } }
-@media (max-width: 520px) { .topbar { height: 62px; padding: 0 18px; } .top-meta { font-size: 0; } .page { padding: 34px 15px 55px; } .hero h1 { font-size: 35px; } .card-head { padding: 18px 17px 0; } .card-body { padding: 17px; } .result-top { grid-template-columns: 105px 1fr; padding: 18px; gap: 13px; } .score-ring { width: 100px; height: 100px; } .score-inner strong { font-size: 25px; } .mini-stats { padding: 0 18px 18px; gap: 6px; } .stat { padding: 9px 7px; } .stat strong { font-size: 16px; } .section-heading, .match-list, .findings { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 520px) { .topbar { height: 62px; padding: 0 18px; } .top-meta { font-size: 0; } .page { padding: 34px 15px 55px; } .hero h1 { font-size: 35px; } .card-head { padding: 18px 17px 0; } .card-body { padding: 17px; } .result-top { grid-template-columns: 105px 1fr; padding: 18px; gap: 13px; } .score-ring { width: 100px; height: 100px; } .score-inner strong { font-size: 25px; } .mini-stats { padding: 0 18px 18px; gap: 6px; grid-template-columns: repeat(2,1fr); } .stat { padding: 9px 7px; } .stat strong { font-size: 16px; } .section-heading, .match-list, .findings { padding-left: 16px; padding-right: 16px; } }
 
 .extract-preview { padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .extract-preview summary { color: var(--green); font-size: 11px; font-weight: 700; cursor: pointer; }
