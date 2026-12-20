@@ -4,7 +4,7 @@ from app.schemas.resume import Diagnostic
 
 
 class ResumeInput(BaseModel):
-    extracted_text: str = Field(min_length=1, max_length=100_000)
+    extracted_text: str = Field(default="", max_length=100_000)
     sections: dict[str, str] = Field(default_factory=dict)
     file_type: str = "unknown"
     page_count: int | None = None
