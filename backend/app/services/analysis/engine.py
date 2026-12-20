@@ -7,15 +7,14 @@ from app.services.analysis.requirements import extract_requirements
 
 def analyze(request: AnalysisRequest) -> AnalysisResponse:
     requirements = extract_requirements(request.job_description)
-    matches: list[RequirementMatch] = []
-    for requirement in requirements:
-        result = match_requirement(
-            requirement.text,
+    matches: list[RequirementMatch] = [
+        match_requirement(
+            requirement,
             request.resume.sections,
             request.resume.extracted_text,
         )
-        result.requirement = requirement
-        matches.append(result)
+        for requirement in requirements
+    ]
 
     weights = {"required": 3.0, "preferred": 1.5, "unspecified": 1.0}
     total_weight = sum(weights[item.importance] for item in requirements)
@@ -52,7 +51,8 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
         readability_findings=readability_findings,
         limitations=[
             "The job-alignment and readability scores are independent heuristics, not scores from an employer's ATS.",
-            "Only a bounded skill vocabulary is detected; unsupported requirements may not appear in the match report.",
+            "The skill taxonomy and configured aliases are curated and incomplete.",
+            "Alternative lists such as cloud vendors and vector stores are evaluated as one capability group.",
             "Absence of a term in the resume is not proof that the candidate lacks the skill.",
             "Semantic equivalence and experience-level fit are not evaluated in this version.",
             "Content quality checks identify writing signals; they do not judge the truth or impact of a candidate's achievements.",
