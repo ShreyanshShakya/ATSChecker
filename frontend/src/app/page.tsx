@@ -293,7 +293,7 @@ export default function Home() {
                         <div className="match-main">
                           <strong>{item.requirement.text}</strong>
                           <p>{item.requirement.importance} · {item.explanation}</p>
-                          {item.requirement.match_terms?.length ? <p>Accepted alternatives: {item.requirement.match_terms.join(", ")}</p> : null}
+                          {item.requirement.match_terms?.length ? <p>Examples named in the job description: {item.requirement.match_terms.join(", ")}</p> : null}
                           {item.evidence[0] && <p><b>Evidence · {item.evidence[0].section}:</b> “{item.evidence[0].text}”</p>}
                         </div>
                         <span className={`badge ${item.status}`}>{humanize(item.status)}</span>
