@@ -14,14 +14,26 @@ ACTION_STARTS = {
     "engineered", "optimized", "automated", "analyzed", "analysed", "trained",
     "evaluated", "integrated", "led", "launched", "reduced", "increased",
     "improved", "processed", "managed", "delivered", "tested", "migrated",
-    "implemented", "maintained", "orchestrated", "streamlined", "generated",
+    "maintained", "orchestrated", "streamlined", "generated",
 }
 BULLET_MARKERS = ("•", "●", "▪", "◦", "-", "–", "—", "*")
-NUMBER_PATTERN = re.compile(
-    r"(?<!\w)\d+(?:\.\d+)?\s*(?:%|percent|x|k|m|b|ms|seconds?|minutes?|hours?|days?|weeks?|months?|years?|users?|records?|rows?|files?|cities?|requests?|transactions?)\b",
+METRIC_PATTERN = re.compile(
+    r"(?<!\w)\d+(?:\.\d+)?\s*(?:%|percent\b|x\b|k\b|m\b|b\b|"
+    r"gb\b|mb\b|tb\b|ms\b|seconds?\b|minutes?\b|hours?\b|days?\b|"
+    r"weeks?\b|months?\b|years?\b|users?\b|records?\b|rows?\b|"
+    r"files?\b|cities?\b|requests?\b|transactions?\b|\+)",
     re.IGNORECASE,
 )
-PLAIN_NUMBER_PATTERN = re.compile(r"(?<!\w)\d+(?:\.\d+)?(?!\w)")
+RESULT_NUMBER_PATTERN = re.compile(
+    r"\b(?:reduced|increased|improved|decreased|boosted|saved|processed|handled|"
+    r"served|generated|automated|cut|raised|lowered|grew|scaled)\b.{0,80}"
+    r"(?<!\w)\d+(?:\.\d+)?",
+    re.IGNORECASE,
+)
+
+
+def _has_metric_evidence(text: str) -> bool:
+    return bool(METRIC_PATTERN.search(text) or RESULT_NUMBER_PATTERN.search(text))
 
 
 def _candidate_bullets(sections: dict[str, str]) -> list[str]:
@@ -46,36 +58,38 @@ def _candidate_bullets(sections: dict[str, str]) -> list[str]:
 
 def analyze_content_quality(resume: ResumeInput) -> ContentQualityReport:
     bullets = _candidate_bullets(resume.sections)
-    quantified = [
-        bullet for bullet in bullets
-        if NUMBER_PATTERN.search(bullet)
-    ]
+    quantified = [bullet for bullet in bullets if _has_metric_evidence(bullet)]
     weak: list[WeakBullet] = []
+
     for bullet in bullets:
         issue = next(
             (message for pattern, message in VAGUE_PATTERNS if pattern.search(bullet)),
             None,
         )
-        if issue is None and not (
-            NUMBER_PATTERN.search(bullet) or PLAIN_NUMBER_PATTERN.search(bullet)
-        ):
+        if issue is None and not _has_metric_evidence(bullet):
             issue = "No measurable scale or outcome was detected; add verified metrics where useful."
         if issue:
             weak.append(WeakBullet(text=bullet[:350], issue=issue))
 
     findings: list[str] = []
     if not resume.sections.get("experience") and not resume.sections.get("projects"):
-        findings.append("Experience and Projects sections were not detected; bullet quality could not be assessed reliably.")
+        findings.append(
+            "Experience and Projects sections were not detected; bullet quality could not be assessed reliably."
+        )
     elif not bullets:
         findings.append("No clear achievement-style bullets were detected in Experience or Projects.")
     else:
         findings.append(
-            f"Detected {len(bullets)} achievement-style bullets; {len(quantified)} contain numeric evidence."
+            f"Detected {len(bullets)} achievement-style bullets; {len(quantified)} contain metric evidence."
         )
         if len(quantified) < len(bullets):
-            findings.append("Add verified scale or outcome metrics where they strengthen the claim; do not invent numbers.")
+            findings.append(
+                "Add verified scale or outcome metrics where they strengthen the claim; do not invent numbers."
+            )
         if any(any(pattern.search(item) for pattern, _ in VAGUE_PATTERNS) for item in bullets):
-            findings.append("Some bullets use vague or responsibility-led phrasing; clarify your specific contribution.")
+            findings.append(
+                "Some bullets use vague or responsibility-led phrasing; clarify your specific contribution."
+            )
 
     ratio = round(len(quantified) / len(bullets) * 100, 1) if bullets else None
     return ContentQualityReport(
