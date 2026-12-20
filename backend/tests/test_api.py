@@ -34,3 +34,25 @@ def test_reject_unsupported_file() -> None:
         files={"file": ("resume.exe", b"content", "application/octet-stream")},
     )
     assert response.status_code == 415
+
+
+def test_reject_pdf_with_invalid_signature() -> None:
+    response = client.post(
+        "/api/v1/resumes/parse",
+        files={"file": ("resume.pdf", b"not a pdf document", "application/pdf")},
+    )
+    assert response.status_code == 415
+
+
+def test_reject_docx_that_is_not_a_valid_zip_package() -> None:
+    response = client.post(
+        "/api/v1/resumes/parse",
+        files={
+            "file": (
+                "resume.docx",
+                b"not a DOCX package",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+    assert response.status_code == 415
