@@ -48,7 +48,7 @@ def analyze_content_quality(resume: ResumeInput) -> ContentQualityReport:
     bullets = _candidate_bullets(resume.sections)
     quantified = [
         bullet for bullet in bullets
-        if NUMBER_PATTERN.search(bullet) or PLAIN_NUMBER_PATTERN.search(bullet)
+        if NUMBER_PATTERN.search(bullet)
     ]
     weak: list[WeakBullet] = []
     for bullet in bullets:
